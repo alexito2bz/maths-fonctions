@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Fonctions — Chapitres 5 & 6 (1er et 2e degré)</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect x="1" y="1" width="26" height="26" rx="6" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+            <line x1="4" y1="21" x2="24" y2="21" stroke="var(--text-muted)" stroke-width="1"/>
+            <line x1="9" y1="4" x2="9" y2="24" stroke="var(--text-muted)" stroke-width="1"/>
+            <path d="M5 23 L23 7" stroke="var(--accent-ch5)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M6 7 Q15 26 24 7" stroke="var(--accent-ch6)" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Atelier Fonctions</span>
+          <span class="brand-sub">Ch. 5 (1<sup>er</sup> degré) &amp; Ch. 6 (2<sup>e</sup> degré)</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navigation principale">
+        <button class="nav-tab is-active" data-view="practice" aria-current="page">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Entraînement</span>
+        </button>
+        <button class="nav-tab" data-view="course">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 015.5 3H15a1 1 0 011 1v12a1 1 0 01-1 1H5.5A1.5 1.5 0 014 15.5v-11z" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 7h5M7.5 10h5M7.5 13h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Exercices du cours</span>
+        </button>
+        <button class="nav-tab" data-view="exam">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M10 7v3.8l2.5 1.5M7.5 2.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Test d'examen</span>
+        </button>
+        <button class="nav-tab" data-view="lab">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 15.5h14M4.5 14C6.5 6 13.5 6 15.5 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="8" r="1.6" fill="currentColor"/></svg>
+          <span>Labo graphique</span>
+        </button>
+        <button class="nav-tab" data-view="memo">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Synthèse &amp; Objectifs</span>
+        </button>
+      </nav>
+
+      <div class="topbar-stats" aria-label="Progression globale">
+        <div class="stat-pill" title="Série de bonnes réponses consécutives">
+          <span class="stat-label">Série</span>
+          <strong class="stat-value" id="global-streak">0</strong>
+        </div>
+        <div class="stat-pill" title="Taux de réussite global">
+          <span class="stat-label">Réussite</span>
+          <strong class="stat-value" id="global-accuracy">—</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-container" tabindex="-1">
+    <!-- VUE 1 : ENTRAÎNEMENT INFINI PAR OBJECTIF -->
+    <section id="view-practice" class="view-section is-active" aria-labelledby="practice-heading">
+      <div class="workspace-grid">
+        <aside class="sidebar-panel" aria-label="Choix du chapitre et des objectifs">
+          <div class="chapter-switcher" role="tablist" aria-label="Chapitre">
+            <button class="chapter-btn is-active" data-chapter="ch5" role="tab" aria-selected="true">
+              <span class="chapter-tag ch5">Ch. 5</span>
+              <span class="chapter-name">1<sup>er</sup> degré</span>
+            </button>
+            <button class="chapter-btn" data-chapter="ch6" role="tab" aria-selected="false">
+              <span class="chapter-tag ch6">Ch. 6</span>
+              <span class="chapter-name">2<sup>e</sup> degré</span>
+            </button>
+          </div>
+
+          <div class="sidebar-header">
+            <h2 class="sidebar-title">Objectifs du chapitre</h2>
+            <span class="sidebar-progress" id="chapter-mastery-label">0 / 11 maîtrisés</span>
+          </div>
+
+          <ul class="topic-list" id="topic-list" role="list">
+            <!-- Injecté par JS -->
+          </ul>
+        </aside>
+
+        <div class="exercise-stage">
+          <div class="stage-header">
+            <div>
+              <div class="stage-badges" id="exercise-badges"></div>
+              <h1 id="practice-heading" class="stage-title">Entraînement ciblé</h1>
+            </div>
+            <div class="stage-controls">
+              <label class="difficulty-select-wrap">
+                <span class="sr-only">Niveau de difficulté</span>
+                <select id="difficulty-select" class="select-input" aria-label="Niveau de difficulté">
+                  <option value="standard">Niveau standard</option>
+                  <option value="approfondi">Niveau examen</option>
+                </select>
+              </label>
+              <button class="btn btn-secondary" id="btn-new-exercise" type="button">
+                <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 10a6 6 0 11-1.6-4.1M16 4v3.5h-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Nouvel exercice
+              </button>
+            </div>
+          </div>
+
+          <article class="exercise-card" id="practice-card" aria-live="polite">
+            <!-- Contenu dynamique de l'exercice -->
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 2 : EXERCICES AUTHENTIQUES DU COURS (PDF) -->
+    <section id="view-course" class="view-section" aria-labelledby="course-heading" hidden>
+      <div class="section-intro">
+        <div>
+          <h1 id="course-heading">Exercices du polycopié</h1>
+          <p class="section-desc">Retrouve les exercices emblématiques des chapitres 5 et 6 avec vérification automatique, indices et correction détaillée.</p>
+        </div>
+        <div class="filter-bar" role="group" aria-label="Filtrer par chapitre">
+          <button class="filter-chip is-active" data-course-filter="all">Tous</button>
+          <button class="filter-chip" data-course-filter="ch5">Chapitre 5 (1<sup>er</sup> degré)</button>
+          <button class="filter-chip" data-course-filter="ch6">Chapitre 6 (2<sup>e</sup> degré)</button>
+        </div>
+      </div>
+
+      <div class="course-layout">
+        <aside class="course-list-panel" aria-label="Liste des exercices du cours">
+          <ul class="course-list" id="course-exercise-list" role="list"></ul>
+        </aside>
+        <div class="course-detail-panel">
+          <article class="exercise-card" id="course-exercise-card" aria-live="polite"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 3 : TEST D'EXAMEN -->
+    <section id="view-exam" class="view-section" aria-labelledby="exam-heading" hidden>
+      <div class="exam-container" id="exam-container">
+        <!-- Injecté par JS : écran de démarrage, question en cours, ou bilan final avec note suisse sur 6 -->
+      </div>
+    </section>
+
+    <!-- VUE 4 : LABO GRAPHIQUE INTERACTIF -->
+    <section id="view-lab" class="view-section" aria-labelledby="lab-heading" hidden>
+      <div class="section-intro">
+        <div>
+          <h1 id="lab-heading">Laboratoire graphique</h1>
+          <p class="section-desc">Manipule les paramètres en direct pour visualiser l'effet de la pente, des droites particulières, du point mort et des trois formes de la parabole.</p>
+        </div>
+        <div class="filter-bar" role="tablist" aria-label="Mode du laboratoire">
+          <button class="filter-chip is-active" data-lab-mode="linear" role="tab" aria-selected="true">Droites &amp; Pente</button>
+          <button class="filter-chip" data-lab-mode="quadratic" role="tab" aria-selected="false">Parabole (3 formes)</button>
+          <button class="filter-chip" data-lab-mode="economy" role="tab" aria-selected="false">Point mort &amp; Économie</button>
+        </div>
+      </div>
+
+      <div class="lab-grid" id="lab-workspace">
+        <!-- Injecté par JS -->
+      </div>
+    </section>
+
+    <!-- VUE 5 : SYNTHÈSE & CHECKLIST DES OBJECTIFS -->
+    <section id="view-memo" class="view-section" aria-labelledby="memo-heading" hidden>
+      <div class="section-intro">
+        <div>
+          <h1 id="memo-heading">Aide-mémoire &amp; Objectifs du cours</h1>
+          <p class="section-desc">Les définitions, formules exactes de ton chapitre et le suivi complet des 18 objectifs (5.1 à 5.11 et 6.1 à 6.7).</p>
+        </div>
+        <button class="btn btn-ghost" id="btn-reset-progress" type="button">Réinitialiser ma progression</button>
+      </div>
+
+      <div class="memo-grid" id="memo-content">
+        <!-- Injecté par JS -->
+      </div>
+    </section>
+  </main>
+
+  <script src="js/math-utils.js"></script>
+  <script src="js/graph-canvas.js"></script>
+  <script src="js/generators-ch5.js"></script>
+  <script src="js/generators-ch6.js"></script>
+  <script src="js/course-exercises.js"></script>
+  <script src="js/lab.js"></script>
+  <script src="js/memo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+/* ==========================================================================
+   Système de design — Atelier Fonctions (Cahier de Mathématiques Suisse)
+   ========================================================================== */
+
+:root {
+  /* Palette papier & encre */
+  --bg-paper: #f7f6f2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efede7;
+  --bg-muted: #e6e3da;
+
+  --text-primary: #18202c;
+  --text-secondary: #4c5666;
+  --text-muted: #6b7485;
+
+  --border-default: #dedad0;
+  --border-strong: #c5bfb2;
+
+  /* Accents thématiques */
+  --accent-ch5: #1d4ed8;
+  --accent-ch5-soft: #eff4ff;
+  --accent-ch5-border: #bfd3fe;
+
+  --accent-ch6: #c2410c;
+  --accent-ch6-soft: #fff3ed;
+  --accent-ch6-border: #fed7aa;
+
+  /* États sémantiques */
+  --success: #15803d;
+  --success-soft: #eefbf2;
+  --success-border: #bbf7d0;
+
+  --error: #b91c1c;
+  --error-soft: #fef2f2;
+  --error-border: #fecaca;
+
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --warning-border: #fde68a;
+
+  /* Graphique */
+  --grid-minor: #eceae3;
+  --grid-major: #d6d2c7;
+  --axis-color: #1f2937;
+  --curve-blue: #1d4ed8;
+  --curve-red: #dc2626;
+  --curve-green: #15803d;
+  --curve-plum: #7e22ce;
+  --curve-amber: #d97706;
+
+  /* Typographie */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-math: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Échelle d'espacement (multiples de 0.25rem) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Rayons cohérents */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Ombres très légères */
+  --shadow-xs: 0 1px 2px rgba(24, 32, 44, 0.05);
+  --shadow-sm: 0 2px 6px rgba(24, 32, 44, 0.06);
+}
