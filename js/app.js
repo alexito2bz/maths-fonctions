@@ -42,6 +42,8 @@
     courseId: global.CourseExercises.list[0].id,
     courseSubPartIdx: 0,
     courseVariant: null,
+    learnChapter: 'ch5',
+    learnLessonId: 'ch5-bases',
     labMode: 'linear',
     exam: null,
     progress: loadProgress()
@@ -221,8 +223,9 @@
       answerSection.appendChild(cGrid);
     }
 
-    // Conteneurs pour indice et feedback
+    // Conteneurs pour indice, explications pas à pas et feedback
     var hintSlot = document.createElement('div');
+    var explainSlot = document.createElement('div');
     var feedbackSlot = document.createElement('div');
     var postGraphSlot = document.createElement('div');
 
@@ -250,6 +253,83 @@
       leftActions.appendChild(hintBtn);
     }
 
+    if (!hideHint && global.LearnView) {
+      var explainBtn = document.createElement('button');
+      explainBtn.type = 'button';
+      explainBtn.className = 'btn btn-secondary';
+      explainBtn.textContent = 'Explications étape par étape';
+      var revealedStepCount = 0;
+
+      explainBtn.addEventListener('click', function () {
+        var guide = global.LearnView.getLessonByObjective(ex.objectiveCode);
+        var lesson = guide.lesson;
+        var totalExSteps = (ex.solutionStepsHtml && ex.solutionStepsHtml.length) || 0;
+
+        function renderExplainBox() {
+          var unlockedList =
+            revealedStepCount > 0
+              ? '<ol class="progressive-steps">' +
+                ex.solutionStepsHtml
+                  .slice(0, revealedStepCount)
+                  .map(function (st) { return '<li>' + st + '</li>'; })
+                  .join('') +
+                '</ol>'
+              : '';
+
+          var stepBtnHtml =
+            totalExSteps > 0 && revealedStepCount < totalExSteps
+              ? '<button type="button" class="btn btn-secondary btn-sm" data-unlock-step="1">Débloquer l’étape ' +
+                (revealedStepCount + 1) +
+                ' / ' +
+                totalExSteps +
+                ' de cet exercice</button>'
+              : totalExSteps > 0
+              ? '<span class="field-hint">Toutes les étapes de cet exercice sont affichées.</span>'
+              : '';
+
+          explainSlot.innerHTML =
+            '<div class="explain-box" role="region" aria-label="Explications étape par étape">' +
+            '<div class="explain-box-head">' +
+            '<span class="explain-box-title">Méthode étape par étape — ' + lesson.title + '</span>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-open-lesson="1">Ouvrir la leçon complète →</button>' +
+            '</div>' +
+            '<ol class="method-steps">' +
+            lesson.methodSteps.map(function (s) { return '<li>' + s + '</li>'; }).join('') +
+            '</ol>' +
+            '<hr class="explain-divider" />' +
+            '<div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">' +
+            '<strong>Aide pas à pas pour cet exercice :</strong>' +
+            stepBtnHtml +
+            '</div>' +
+            unlockedList +
+            '</div>' +
+            '</div>';
+
+          var openBtn = explainSlot.querySelector('[data-open-lesson]');
+          if (openBtn) {
+            openBtn.addEventListener('click', function () {
+              openLesson(guide.chapter, lesson.id);
+            });
+          }
+          var unlockBtn = explainSlot.querySelector('[data-unlock-step]');
+          if (unlockBtn) {
+            unlockBtn.addEventListener('click', function () {
+              revealedStepCount++;
+              renderExplainBox();
+            });
+          }
+        }
+
+        if (explainSlot.innerHTML && revealedStepCount === 0) {
+          explainSlot.innerHTML = '';
+        } else {
+          renderExplainBox();
+        }
+      });
+      leftActions.appendChild(explainBtn);
+    }
+
     var rightActions = document.createElement('div');
     rightActions.className = 'actions-right';
 
@@ -269,6 +349,7 @@
 
     answerSection.appendChild(actionsRow);
     answerSection.appendChild(hintSlot);
+    answerSection.appendChild(explainSlot);
     answerSection.appendChild(feedbackSlot);
     answerSection.appendChild(postGraphSlot);
     container.appendChild(answerSection);
@@ -862,10 +943,35 @@
       sec.classList.toggle('is-active', show);
     });
 
-    if (viewName === 'course') renderCourseView();
+    if (viewName === 'learn') renderLearnSection();
+    else if (viewName === 'course') renderCourseView();
     else if (viewName === 'exam') renderExamView();
     else if (viewName === 'lab') global.LabView.render(document.getElementById('lab-workspace'), appState.labMode);
     else if (viewName === 'memo') global.MemoView.render(document.getElementById('memo-content'), appState.progress, jumpToObjective);
+  }
+
+  function renderLearnSection() {
+    global.LearnView.render(
+      document.getElementById('learn-workspace'),
+      appState.learnChapter,
+      appState.learnLessonId,
+      {
+        onSelect: function (ch, id) {
+          appState.learnChapter = ch;
+          appState.learnLessonId = id;
+          renderLearnSection();
+        },
+        onPractice: function (ch, code) {
+          jumpToObjective(ch, code);
+        }
+      }
+    );
+  }
+
+  function openLesson(ch, lessonId) {
+    appState.learnChapter = ch;
+    appState.learnLessonId = lessonId;
+    switchView('learn');
   }
 
   function jumpToObjective(chapter, code) {

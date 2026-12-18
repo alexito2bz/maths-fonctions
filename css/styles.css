@@ -1042,6 +1042,144 @@ h3 {
 }
 
 /* ==========================================================================
+   Vue Apprendre (Leçons guidées) & Explications étape par étape sur exercices
+   ========================================================================== */
+
+.lesson-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.lesson-title {
+  font-size: 1.3rem;
+  margin: 0 0 var(--space-1);
+}
+
+.lesson-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.lesson-block p,
+.lesson-block ul {
+  margin: 0;
+}
+
+.lesson-block ul {
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.method-block {
+  background: var(--bg-paper);
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--accent-ch5);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.method-steps {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.lesson-block .math,
+.explain-box .math {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.example-block {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.example-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 440px);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.trap-box {
+  background: var(--error-soft);
+  border: 1px solid var(--error-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.trap-box h3 {
+  color: var(--error);
+}
+
+.trap-list {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 0.92rem;
+}
+
+.explain-box {
+  background: var(--accent-ch5-soft);
+  border: 1px solid var(--accent-ch5-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  font-size: 0.92rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.explain-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.explain-box-title {
+  font-weight: 700;
+  color: var(--accent-ch5);
+}
+
+.explain-divider {
+  border: none;
+  border-top: 1px dashed var(--accent-ch5-border);
+  margin: var(--space-1) 0;
+}
+
+.progressive-steps {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (max-width: 960px) {
+  .example-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
    Tableau de valeurs (utilisé dans certains exercices)
    ========================================================================== */
 
