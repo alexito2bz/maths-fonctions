@@ -40,6 +40,8 @@
     currentExercise: null,
     courseFilter: 'all',
     courseId: global.CourseExercises.list[0].id,
+    courseSubPartIdx: 0,
+    courseVariant: null,
     labMode: 'linear',
     exam: null,
     progress: loadProgress()
@@ -505,6 +507,8 @@
 
     if (!filtered.some(function (ex) { return ex.id === appState.courseId; })) {
       appState.courseId = filtered[0].id;
+      appState.courseSubPartIdx = 0;
+      appState.courseVariant = null;
     }
 
     var listEl = document.getElementById('course-exercise-list');
@@ -539,45 +543,144 @@
     listEl.querySelectorAll('[data-course-id]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         appState.courseId = btn.getAttribute('data-course-id');
+        appState.courseSubPartIdx = 0;
+        appState.courseVariant = null;
         renderCourseView();
       });
     });
 
     var current = filtered.find(function (ex) { return ex.id === appState.courseId; }) || filtered[0];
+    var isVariant = Boolean(appState.courseVariant);
+    var activeItem = isVariant ? appState.courseVariant : current;
+
+    // Gérer les exercices à sous-questions (subParts : a, b, c, d...)
+    var hasSubParts = !isVariant && Array.isArray(current.subParts) && current.subParts.length > 0;
+    if (hasSubParts && appState.courseSubPartIdx >= current.subParts.length) {
+      appState.courseSubPartIdx = 0;
+    }
+    var exerciseToRender = hasSubParts
+      ? Object.assign(
+          {
+            id: current.id + '-part-' + appState.courseSubPartIdx,
+            chapter: current.chapter,
+            objectiveCode: current.objectiveCode
+          },
+          current.subParts[appState.courseSubPartIdx]
+        )
+      : activeItem;
+
     var cardEl = document.getElementById('course-exercise-card');
 
-    renderExerciseCard(cardEl, current, {
+    renderExerciseCard(cardEl, exerciseToRender, {
       onResult: function (isCorrect) {
         if (isCorrect) {
-          appState.progress.courseDone[current.id] = true;
+          if (hasSubParts) {
+            appState.progress.courseDone[current.id + '-p' + appState.courseSubPartIdx] = true;
+            var allPartsDone = current.subParts.every(function (_, i) {
+              return Boolean(appState.progress.courseDone[current.id + '-p' + i]);
+            });
+            if (allPartsDone) appState.progress.courseDone[current.id] = true;
+          } else if (!isVariant) {
+            appState.progress.courseDone[current.id] = true;
+          }
           saveProgress();
         }
         recordTopicResult(current.objectiveCode, isCorrect);
-        // Mettre à jour la liste pour afficher le badge Réussi
         var itemBtn = listEl.querySelector('[data-course-id="' + current.id + '"] .course-item-top');
-        if (isCorrect && itemBtn && !itemBtn.querySelector('.done-dot')) {
+        if (appState.progress.courseDone[current.id] && itemBtn && !itemBtn.querySelector('.done-dot')) {
           var badge = itemBtn.querySelector('.badge');
           if (badge) badge.outerHTML = '<span class="done-dot">✓ Réussi</span>';
         }
       },
       onNext: function () {
+        if (isVariant && typeof current.makeVariant === 'function') {
+          appState.courseVariant = current.makeVariant();
+          renderCourseView();
+          return;
+        }
+        if (hasSubParts && appState.courseSubPartIdx + 1 < current.subParts.length) {
+          appState.courseSubPartIdx++;
+          renderCourseView();
+          return;
+        }
         var idx = filtered.findIndex(function (e) { return e.id === current.id; });
         var next = filtered[(idx + 1) % filtered.length];
         appState.courseId = next.id;
+        appState.courseSubPartIdx = 0;
+        appState.courseVariant = null;
         renderCourseView();
       },
-      nextLabel: 'Exercice du cours suivant'
+      nextLabel: isVariant
+        ? 'Autre variante'
+        : hasSubParts && appState.courseSubPartIdx + 1 < current.subParts.length
+        ? 'Sous-question suivante'
+        : 'Exercice du cours suivant'
     });
 
-    // Préfixer avec titre et référence
+    // Barre de sous-questions si applicable
+    if (hasSubParts) {
+      var subBar = document.createElement('div');
+      subBar.className = 'subpart-bar';
+      subBar.setAttribute('role', 'tablist');
+      subBar.setAttribute('aria-label', 'Sous-questions de l’exercice');
+      current.subParts.forEach(function (sp, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        var donePart = Boolean(appState.progress.courseDone[current.id + '-p' + idx]);
+        b.className = 'subpart-tab' + (idx === appState.courseSubPartIdx ? ' is-active' : '') + (donePart ? ' is-done' : '');
+        b.textContent = (donePart ? '✓ ' : '') + sp.label;
+        b.addEventListener('click', function () {
+          appState.courseSubPartIdx = idx;
+          renderCourseView();
+        });
+        subBar.appendChild(b);
+      });
+      cardEl.insertBefore(subBar, cardEl.firstChild);
+    }
+
+    // En-tête avec badges + bouton Variante (nouveaux nombres)
     var header = document.createElement('div');
-    header.style.marginBottom = '1rem';
-    header.innerHTML =
+    header.className = 'course-card-header';
+
+    var leftHead = document.createElement('div');
+    leftHead.innerHTML =
       '<div class="stage-badges">' +
-      '<span class="badge ' + (current.chapter === 'ch5' ? 'badge-ch5' : 'badge-ch6') + '">' + current.num + '</span>' +
+      '<span class="badge ' + (current.chapter === 'ch5' ? 'badge-ch5' : 'badge-ch6') + '">' + (isVariant ? activeItem.num : current.num) + '</span>' +
       '<span class="badge">Objectif ' + current.objectiveCode + '</span>' +
+      (isVariant ? '<span class="badge badge-variant">Variante aléatoire</span>' : '') +
       '</div>' +
-      '<h2 style="margin:0;">' + current.title + '</h2>';
+      '<h2 style="margin:0;">' + (isVariant ? activeItem.title : current.title) + '</h2>';
+    header.appendChild(leftHead);
+
+    if (typeof current.makeVariant === 'function') {
+      var actWrap = document.createElement('div');
+      actWrap.className = 'course-card-actions';
+
+      var varBtn = document.createElement('button');
+      varBtn.type = 'button';
+      varBtn.className = 'btn btn-secondary btn-sm';
+      varBtn.textContent = isVariant ? '↻ Nouvelle variante' : '↻ Variante (nouveaux nombres)';
+      varBtn.addEventListener('click', function () {
+        appState.courseVariant = current.makeVariant();
+        renderCourseView();
+      });
+      actWrap.appendChild(varBtn);
+
+      if (isVariant) {
+        var origBtn = document.createElement('button');
+        origBtn.type = 'button';
+        origBtn.className = 'btn btn-ghost btn-sm';
+        origBtn.textContent = 'Énoncé du cours';
+        origBtn.addEventListener('click', function () {
+          appState.courseVariant = null;
+          renderCourseView();
+        });
+        actWrap.appendChild(origBtn);
+      }
+
+      header.appendChild(actWrap);
+    }
+
     cardEl.insertBefore(header, cardEl.firstChild);
   }
 

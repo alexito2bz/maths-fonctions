@@ -378,9 +378,42 @@
     };
   }
 
-  // 6.4 — Retrouver l'équation d'une parabole (depuis zéros+pt, sommet+pt, ou graphique)
+  // 6.4 — Retrouver l'équation d'une parabole (depuis zéros+pt, sommet+pt, graphique, ou tunnel parabolique)
   function genFindParabolaEq(level) {
-    var mode = M.pick(['zeros', 'vertex', 'graph']);
+    var mode = M.pick(['zeros', 'vertex', 'graph', 'tunnel']);
+
+    if (mode === 'tunnel') {
+      var diam = M.pick([4, 6, 8, 10]);
+      var R = diam / 2;
+      var H = M.pick([3, 4, 4.5, 5, 6]);
+      var w = diam === 4 ? 1.8 : M.pick([2, 2.4, 2.6, 3]);
+      var aT = -H / (R * R);
+      var hMax = aT * (w / 2) * (w / 2) + H;
+      return {
+        chapter: 'ch6',
+        objectiveCode: '6.4',
+        objectiveTitle: 'Déterminer l’équation d’une parabole (modélisation)',
+        title: 'Tunnel parabolique et hauteur maximale (type Ex. 6.11)',
+        promptHtml:
+          '<p>Un tunnel parabolique mesure <strong>' + diam + ' m de large</strong> à sa base et <strong>' + M.formatNumberFR(H) + ' m de haut</strong> au centre. Un camion de <strong>' + M.formatNumberFR(w) + ' m de large</strong> roule au milieu de la chaussée.</p>' +
+          '<p>Quelle doit être sa <strong>hauteur maximale</strong> (arrondie à 0,01 m) ?</p>',
+        inputType: 'fields',
+        fields: [
+          {
+            id: 'hmax',
+            label: 'Hauteur maximale du camion (en m)',
+            placeholder: 'Ex : 2,39',
+            check: function (v) { return M.areNumbersClose(M.parseNumber(v), hMax, 0.03); },
+            expectedText: M.formatNumberFR(hMax, 2) + ' m'
+          }
+        ],
+        hintHtml: 'Place l’origine au milieu de la route : sommet <span class="math">S(0 ; ' + M.formatNumberFR(H) + ')</span> et base en <span class="math">(' + R + ' ; 0)</span>, puis évalue <span class="math">f(' + M.formatNumberFR(w / 2) + ')</span>.',
+        solutionStepsHtml: [
+          'Parabole <span class="math">y = ax<sup>2</sup> + ' + M.formatNumberFR(H) + '</span> passant par <span class="math">(' + R + ' ; 0)</span> ⇒ <span class="math">a = −' + M.formatNumberFR(H) + '/' + R * R + ' = ' + M.formatNumberFR(aT, 4) + '</span>.',
+          'Demi-largeur du camion : <span class="math">x = ' + M.formatNumberFR(w / 2) + ' m</span> ⇒ <span class="math">f(' + M.formatNumberFR(w / 2) + ') ≈ ' + M.formatNumberFR(hMax, 2) + ' m</span>.'
+        ]
+      };
+    }
 
     if (mode === 'zeros') {
       var x1 = M.randInt(-4, 0);
@@ -686,9 +719,139 @@
     };
   }
 
-  // 6.6 — Optimisation du deuxième degré (enclos, loyers/spectateurs, distance verticale max)
+  // 6.6 — Optimisation du deuxième degré (enclos, gouttière, 6 enclos, rectangle sous droite, loyers, spectateurs, parking, distance verticale max, piste)
   function genOptimization() {
-    var scenario = M.pick(['enclos', 'loyer', 'spectateurs']);
+    var scenario = M.pick(['enclos', 'loyer', 'spectateurs', 'gouttiere', 'rectDroite', 'parking', 'distanceMax', 'piste']);
+
+    if (scenario === 'gouttiere') {
+      var W = M.pick([30, 40, 48, 60, 80]);
+      var hOpt = W / 4;
+      var xOpt = W / 2;
+      return {
+        chapter: 'ch6',
+        objectiveCode: '6.6',
+        objectiveTitle: 'Résoudre un problème d’optimisation (2e degré)',
+        title: 'Gouttière de volume maximal (type Ex. 6.18)',
+        promptHtml:
+          '<p>Une plaque de métal large de <strong>' + W + ' cm</strong> est pliée des deux côtés pour former une gouttière rectangulaire en U (fond <span class="math">x</span>, hauteur des bords <span class="math">h</span>).</p>' +
+          '<p>Détermine <span class="math">x</span> et <span class="math">h</span> (en cm) pour que le volume soit maximal.</p>',
+        inputType: 'fields',
+        fields: [
+          { id: 'x', label: 'Largeur du fond x (cm)', placeholder: 'Ex : 20', check: function (v) { return M.areNumbersClose(M.parseNumber(v), xOpt, 0.05); }, expectedText: M.formatNumberFR(xOpt) + ' cm' },
+          { id: 'h', label: 'Hauteur h (cm)', placeholder: 'Ex : 10', check: function (v) { return M.areNumbersClose(M.parseNumber(v), hOpt, 0.05); }, expectedText: M.formatNumberFR(hOpt) + ' cm' }
+        ],
+        hintHtml: 'Contrainte : <span class="math">x + 2h = ' + W + '</span>. Maximise la section <span class="math">S(h) = h(' + W + ' − 2h)</span>.',
+        solutionStepsHtml: [
+          '<span class="math">x = ' + W + ' − 2h</span> ⇒ <span class="math">S(h) = −2h<sup>2</sup> + ' + W + 'h</span>.',
+          'Sommet : <span class="math">h = ' + M.formatNumberFR(hOpt) + ' cm</span> et <span class="math">x = ' + M.formatNumberFR(xOpt) + ' cm</span>.'
+        ]
+      };
+    }
+
+    if (scenario === 'rectDroite') {
+      var xZero = M.pick([4, 6, 8, 10]);
+      var yZero = M.pick([3, 4, 6, 8]);
+      var p = -yZero / xZero;
+      var xOpt = xZero / 2;
+      var yOpt = yZero / 2;
+      return {
+        chapter: 'ch6',
+        objectiveCode: '6.6',
+        objectiveTitle: 'Résoudre un problème d’optimisation (2e degré)',
+        title: 'Rectangle d’aire maximale sous une droite (type Ex. 6.20)',
+        promptHtml:
+          '<p>Un rectangle est limité par l’axe <span class="math">O<sub>x</sub></span>, l’axe <span class="math">O<sub>y</sub></span> et la droite d’équation ' + M.formatLinearHtml(p, yZero) + '.</p>' +
+          '<p>Détermine ses dimensions <span class="math">x</span> et <span class="math">y</span> sachant que son aire est maximale.</p>',
+        inputType: 'fields',
+        fields: [
+          { id: 'x', label: 'Largeur x', placeholder: 'x', check: function (v) { return M.areNumbersClose(M.parseNumber(v), xOpt, 0.02); }, expectedText: M.valHtml(xOpt) },
+          { id: 'y', label: 'Hauteur y', placeholder: 'y', check: function (v) { return M.areNumbersClose(M.parseNumber(v), yOpt, 0.02); }, expectedText: M.valHtml(yOpt) }
+        ],
+        hintHtml: 'L’aire vaut <span class="math">A(x) = x · y = x(' + M.formatLinearHtml(p, yZero, '') + ')</span>.',
+        solutionStepsHtml: [
+          'Zéros de <span class="math">A(x)</span> : <span class="math">0</span> et <span class="math">' + xZero + '</span> ⇒ sommet en <span class="math">x = ' + M.valHtml(xOpt) + '</span>.',
+          'Hauteur correspondante : <span class="math">y = ' + M.valHtml(yOpt) + '</span> (aire maximale : <span class="math">' + M.valHtml(xOpt * yOpt) + '</span>).'
+        ]
+      };
+    }
+
+    if (scenario === 'parking') {
+      var p0 = M.pick([100, 120, 140, 150]);
+      var dnP = M.pick([4, 5]);
+      var drop = M.pick([8, 10, 12, 15]);
+      var q0 = dnP * (p0 - 2 * drop);
+      var cap = q0 + dnP * drop + 60;
+      var pOpt = p0 - drop;
+      return {
+        chapter: 'ch6',
+        objectiveCode: '6.6',
+        objectiveTitle: 'Résoudre un problème d’optimisation (2e degré)',
+        title: 'Parking : baisse de tarif optimale (type Ex. 6.23)',
+        promptHtml:
+          '<p>Un parking de <strong>' + cap + ' places</strong> loue ses places à <strong>' + p0 + ' francs/mois</strong> et en occupe actuellement <strong>' + q0 + '</strong>. Chaque baisse de <strong>1 franc</strong> attire <strong>' + dnP + ' clients</strong> supplémentaires.</p>' +
+          '<p>Quel prix mensuel maximise le revenu ?</p>',
+        inputType: 'fields',
+        fields: [
+          { id: 'p', label: 'Prix mensuel optimal (francs)', placeholder: 'Ex : 108', check: function (v) { return M.areNumbersClose(M.parseNumber(v), pOpt, 0.2); }, expectedText: pOpt + ' francs' }
+        ],
+        hintHtml: 'Pose <span class="math">x</span> la baisse de prix : <span class="math">R(x) = (' + p0 + ' − x)(' + q0 + ' + ' + dnP + 'x)</span>.',
+        solutionStepsHtml: [
+          'Sommet de <span class="math">R(x)</span> en <span class="math">x<sub>S</sub> = ' + drop + ' fr.</span> de baisse.',
+          'Prix optimal : <span class="math">' + p0 + ' − ' + drop + ' = ' + pOpt + ' francs</span> (pour ' + (q0 + dnP * drop) + ' places ≤ ' + cap + ').'
+        ]
+      };
+    }
+
+    if (scenario === 'distanceMax') {
+      var r1 = M.randInt(-4, -1), r2 = M.randInt(1, 4);
+      var mL = M.randInt(-2, 2), hL = M.randInt(-2, 3);
+      var bP = mL - (r1 + r2), cP = hL + r1 * r2;
+      var xm = (r1 + r2) / 2;
+      var dMax = Math.abs((xm - r1) * (xm - r2));
+      return {
+        chapter: 'ch6',
+        objectiveCode: '6.6',
+        objectiveTitle: 'Résoudre un problème d’optimisation (2e degré)',
+        title: 'Distance verticale maximale (type Ex. 6.24)',
+        promptHtml:
+          '<p>Soient la droite ' + M.formatLinearHtml(mL, hL, 'd : y') + ' et la parabole ' + M.formatQuadPolyHtml(1, bP, cP, 'p : y') + '.</p>' +
+          '<p>Détermine la <strong>distance verticale maximale</strong> entre la droite et la parabole entre leurs deux points d’intersection.</p>',
+        inputType: 'fields',
+        keypad: true,
+        fields: [
+          { id: 'dmax', label: 'Distance verticale maximale', placeholder: 'Ex : 25/4 ou 6,25', check: function (v) { return M.areNumbersClose(M.parseNumber(v), dMax, 0.03); }, expectedText: M.valHtml(dMax) }
+        ],
+        hintHtml: 'Forme <span class="math">D(x) = d(x) − p(x)</span> et trouve son maximum au sommet !',
+        solutionStepsHtml: [
+          '<span class="math">D(x) = d(x) − p(x) = −(x − (' + r1 + '))(x − (' + r2 + '))</span>.',
+          'Sommet en <span class="math">x<sub>S</sub> = ' + M.valHtml(xm) + '</span> ⇒ <span class="math">D<sub>max</sub> = ' + M.valHtml(dMax) + '</span>.'
+        ]
+      };
+    }
+
+    if (scenario === 'piste') {
+      var P = M.pick([200, 300, 400, 600]);
+      var Lopt = P / 4, lopt = P / (2 * Math.PI);
+      return {
+        chapter: 'ch6',
+        objectiveCode: '6.6',
+        objectiveTitle: 'Résoudre un problème d’optimisation (2e degré)',
+        title: 'Piste d’athlétisme et terrain maximal (type Ex. 6.26)',
+        promptHtml:
+          '<p>Une piste d’athlétisme de <strong>' + P + ' m</strong> est composée d’un terrain rectangulaire de longueur <span class="math">L</span> et largeur <span class="math">l = 2r</span> complété par deux demi-disques de rayon <span class="math">r</span>.</p>' +
+          '<p>Détermine la longueur <span class="math">L</span> et la largeur <span class="math">l</span> du terrain d’aire maximale.</p>',
+        inputType: 'fields',
+        fields: [
+          { id: 'L', label: 'Longueur L (m)', placeholder: 'Ex : 100', check: function (v) { return M.areNumbersClose(M.parseNumber(v), Lopt, 0.1); }, expectedText: M.formatNumberFR(Lopt) + ' m' },
+          { id: 'l', label: 'Largeur l (m, ex : ' + P / 2 + '/pi)', placeholder: 'Ex : 63,66', check: function (v) { return M.areNumbersClose(M.parseNumber(v), lopt, 0.15); }, expectedText: (P / 2) + '/π ≈ ' + M.formatNumberFR(lopt, 2) + ' m' }
+        ],
+        hintHtml: 'Contrainte : <span class="math">2L + 2πr = ' + P + '</span>. Exprime <span class="math">L</span> en fonction de <span class="math">r</span> puis maximise <span class="math">A(r) = 2rL</span>.',
+        solutionStepsHtml: [
+          '<span class="math">L = ' + P / 2 + ' − πr</span> ⇒ <span class="math">A(r) = −2πr<sup>2</sup> + ' + P + 'r</span>.',
+          'Sommet : <span class="math">r = ' + P / 4 + '/π</span> ⇒ largeur <span class="math">l = ' + P / 2 + '/π ≈ ' + M.formatNumberFR(lopt, 2) + ' m</span> et longueur <span class="math">L = ' + M.formatNumberFR(Lopt) + ' m</span>.'
+        ]
+      };
+    }
 
     if (scenario === 'enclos') {
       var L = M.pick([60, 80, 100, 120, 160, 200]);
@@ -829,8 +992,69 @@
     };
   }
 
-  // 6.7 — Application à l'économie (demande x = m - np, R(p), C(p), B(p))
+  // 6.7 — Application à l'économie (demande x = m - np, profit polynôme type 6.30, prix fixé au-dessus type 6.31)
   function genQuadEconomy() {
+    var mode = M.pick(['demande', 'demande', 'profitPoly', 'inventeur']);
+
+    if (mode === 'profitPoly') {
+      var k = M.pick([100, 150, 200, 250]);
+      var r1 = M.pick([4, 5, 6, 8]);
+      var r2 = r1 + M.pick([10, 12, 14, 16]);
+      var xs = (r1 + r2) / 2;
+      var a = -k, b = k * (r1 + r2), c = -k * r1 * r2;
+      var pMax = a * xs * xs + b * xs + c;
+      return {
+        chapter: 'ch6',
+        objectiveCode: '6.7',
+        objectiveTitle: 'Résoudre un problème d’économie (2e degré)',
+        title: 'Analyse d’une fonction de profit (type Ex. 6.30)',
+        promptHtml:
+          '<p>Le profit mensuel d’une entreprise en fonction du prix de vente <span class="math">x</span> (en francs) est donné par :</p>' +
+          '<div class="math-display ch6">' + M.formatQuadPolyHtml(a, b, c, 'P(x)') + '</div>' +
+          '<p>Détermine les deux prix pour lesquels le profit est nul, le prix qui maximise le profit et le montant de ce profit maximal.</p>',
+        inputType: 'fields',
+        fields: [
+          { id: 'r1', label: 'Seuil inférieur (profit nul, en fr.)', placeholder: 'fr.', check: function (v) { return M.areNumbersClose(M.parseNumber(v), r1, 0.05); }, expectedText: r1 + ' francs' },
+          { id: 'r2', label: 'Seuil supérieur (profit nul, en fr.)', placeholder: 'fr.', check: function (v) { return M.areNumbersClose(M.parseNumber(v), r2, 0.05); }, expectedText: r2 + ' francs' },
+          { id: 'xs', label: 'Prix pour un profit maximal (fr.)', placeholder: 'fr.', check: function (v) { return M.areNumbersClose(M.parseNumber(v), xs, 0.05); }, expectedText: xs + ' francs' },
+          { id: 'pm', label: 'Profit maximal (fr.)', placeholder: 'fr.', check: function (v) { return M.areNumbersClose(M.parseNumber(v), pMax, 1); }, expectedText: M.formatNumberFR(pMax) + ' francs' }
+        ],
+        hintHtml: 'Divise <span class="math">P(x) = 0</span> par <span class="math">−' + k + '</span> pour obtenir une équation simple à factoriser.',
+        solutionStepsHtml: [
+          '<span class="math">P(x) = −' + k + '(x − ' + r1 + ')(x − ' + r2 + ')</span> ⇒ profit nul à <strong>' + r1 + ' fr.</strong> et <strong>' + r2 + ' fr.</strong>.',
+          'Sommet au milieu : <span class="math">x<sub>S</sub> = ' + xs + ' francs</span>, profit maximal : <span class="math">P(' + xs + ') = ' + M.formatNumberFR(pMax) + ' francs</span>.'
+        ]
+      };
+    }
+
+    if (mode === 'inventeur') {
+      var nI = M.pick([500, 1000]), pZeroI = M.pick([30, 40]), mI = nI * pZeroI, cvI = M.pick([10, 12]);
+      var pOptI = (pZeroI + cvI) / 2;
+      var cfI = nI * 20;
+      var bMaxI = nI * (pOptI - cvI) * (pOptI - cvI) - cfI;
+      var deltaPI = M.pick([2, 3]);
+      var targetBI = bMaxI - nI * deltaPI * deltaPI;
+      var pChosenI = pOptI + deltaPI;
+      return {
+        chapter: 'ch6',
+        objectiveCode: '6.7',
+        objectiveTitle: 'Résoudre un problème d’économie (2e degré)',
+        title: 'Inventeur & prix au-dessus de l’optimum (type Ex. 6.31)',
+        promptHtml:
+          '<p>Un inventeur a <strong>' + M.formatNumberFR(cfI) + ' fr.</strong> de frais fixes, <strong>' + cvI + ' fr.</strong> de coût par article, et une demande <span class="math">x = ' + M.formatNumberFR(mI) + ' − ' + M.formatNumberFR(nI) + 'p</span>.</p>' +
+          '<p>a) Quel prix maximise le bénéfice ?<br/>b) Il choisit un prix <strong>au-dessus</strong> de l’optimum et obtient <strong>' + M.formatNumberFR(targetBI) + ' fr.</strong> de bénéfice. Quel prix a-t-il fixé ?</p>',
+        inputType: 'fields',
+        fields: [
+          { id: 'po', label: 'a) Prix optimal (fr.)', placeholder: 'fr.', check: function (v) { return M.areNumbersClose(M.parseNumber(v), pOptI, 0.05); }, expectedText: pOptI + ' fr. (B max : ' + M.formatNumberFR(bMaxI) + ' fr.)' },
+          { id: 'pc', label: 'b) Prix fixé au-dessus de l’optimum (fr.)', placeholder: 'fr.', check: function (v) { return M.areNumbersClose(M.parseNumber(v), pChosenI, 0.05); }, expectedText: pChosenI + ' francs' }
+        ],
+        hintHtml: 'Une fois le sommet trouvé, utilise la forme standard <span class="math">B(p) = −' + M.formatNumberFR(nI) + '(p − p<sub>S</sub>)<sup>2</sup> + B<sub>max</sub></span>.',
+        solutionStepsHtml: [
+          'a) Sommet à <span class="math">p<sub>S</sub> = ' + pOptI + ' fr.</span>, <span class="math">B<sub>max</sub> = ' + M.formatNumberFR(bMaxI) + ' fr.</span>.',
+          'b) <span class="math">' + M.formatNumberFR(nI) + '(p − ' + pOptI + ')<sup>2</sup> = ' + M.formatNumberFR(nI * deltaPI * deltaPI) + ' ⇒ p = ' + pOptI + ' + ' + deltaPI + ' = ' + pChosenI + ' francs</span>.'
+        ]
+      };
+    }
     // Construire un problème avec des racines entières propres pour B(p) = 0 !
     // B(p) = -n(p - r1)(p - r2)
     // Par ailleurs R(p) = p(m - np) = -np^2 + mp et C(p) = cf + cv(m - np) = -n*cv*p + (cf + cv*m)
